@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Hair — AI Hair Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#0a0812;color:#f0eee8;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.screen{display:none}.screen.active{display:block}
+:root{
+  --grad-btn:linear-gradient(135deg,#8b5cf6,#ec4899);
+  --grad-btn2:linear-gradient(135deg,#7c3aed,#db2777);
+  --purple:#8b5cf6;--pink:#ec4899;--indigo:#6366f1;
+  --card-bg:rgba(255,255,255,0.04);--card-border:rgba(255,255,255,0.08);
+}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+
+/* ── LANDING FADE-IN (replaces loader) ── */
+/* Landing screen fades in cleanly — no spinner on page load */
+#s-landing{animation:landingFadeIn .6s ease both}
+@keyframes landingFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;max-width:1100px;margin:0 auto}
+.brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-cta{background:var(--grad-btn);color:#fff;border:none;padding:10px 24px;border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .2s,transform .2s}
+.nav-cta:hover{opacity:.88;transform:translateY(-1px)}
+
+/* ══════════ LANDING ══════════ */
+#s-landing{background:linear-gradient(160deg,#0f0520 0%,#0d1a3a 55%,#150a2e 100%);min-height:100vh}
+
+.hero-section{max-width:800px;margin:0 auto;padding:60px 32px 72px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:7px 16px;border-radius:100px;margin-bottom:28px}
+.badge-pulse{width:7px;height:7px;background:#a78bfa;border-radius:50%;animation:pdot 2s ease infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,64px);font-weight:700;line-height:1.1;color:#f0eee8;margin-bottom:18px}
+.hero-h1 em{font-style:italic;background:linear-gradient(135deg,#c4b5fd,#f9a8d4,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(15px,2vw,19px);color:rgba(240,238,232,.55);line-height:1.75;max-width:520px;margin:0 auto 20px}
+
+/* Discount banner on landing */
+.landing-offer{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(236,72,153,.1));border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:13px;font-weight:500;padding:8px 18px;border-radius:100px;margin:0 auto 32px;cursor:pointer}
+.offer-tag{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;letter-spacing:.04em;text-transform:uppercase}
+
+.hero-cta-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.btn-primary{display:inline-block;background:var(--grad-btn);color:#fff;border:none;padding:17px 48px;border-radius:100px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 32px rgba(139,92,246,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(139,92,246,.5)}
+.hero-micro{font-size:12px;color:rgba(240,238,232,.35);letter-spacing:.04em}
+
+/* Visual cards */
+.hero-visual{max-width:900px;margin:0 auto 72px;padding:0 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hvc{border-radius:20px;overflow:hidden;aspect-ratio:3/4;position:relative}
+.hvc:nth-child(2){margin-top:28px}.hvc:nth-child(3){margin-top:14px}
+.hvc-inner{width:100%;height:100%;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px}
+.hvc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,18,.85) 0%,transparent 55%)}
+.hvc-tag{position:relative;z-index:1;font-size:11px;font-weight:500;color:rgba(240,238,232,.8);background:rgba(255,255,255,.1);backdrop-filter:blur(8px);padding:5px 12px;border-radius:100px;border:1px solid rgba(255,255,255,.15)}
+.hvc1{background-image:url('https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=80')}
+.hvc2{background-image:url('https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400&q=80')}
+.hvc3{background-image:url('https://images.unsplash.com/photo-1560869713-7d0a29430803?w=400&q=80')}
+
+/* Why / Preview / HIW sections */
+.land-section{max-width:1000px;margin:0 auto;padding:60px 32px}
+.sec-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:14px;text-align:center}
+.sec-h2{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,40px);font-weight:700;color:#f0eee8;text-align:center;margin-bottom:44px;line-height:1.22}
+.sec-h2 em{font-style:italic;color:#c4b5fd}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.lcard{background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:26px;transition:border-color .25s,transform .25s}
+.lcard:hover{border-color:rgba(139,92,246,.3);transform:translateY(-3px)}
+.lcard-icon{width:46px;height:46px;border-radius:13px;background:rgba(139,92,246,.18);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:20px}
+.lcard h3{font-size:16px;font-weight:600;color:#f0eee8;margin-bottom:8px}
+.lcard p{font-size:13px;color:rgba(240,238,232,.5);line-height:1.65}
+.pdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.prev-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.prev-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(240,238,232,.35)}
+.lcard h4{font-size:14px;font-weight:600;color:#f0eee8;margin-bottom:6px}
+
+/* HIW */
+.hiw-steps{display:flex;flex-direction:column;gap:0;position:relative;max-width:600px;margin:0 auto}
+.hiw-step{display:flex;align-items:flex-start;gap:18px;padding:18px 0;position:relative}
+.hiw-step:not(:last-child)::after{content:'';position:absolute;left:17px;top:50px;width:2px;height:calc(100% - 10px);background:linear-gradient(to bottom,rgba(139,92,246,.3),transparent)}
+.hiw-num{width:36px;height:36px;border-radius:50%;background:var(--grad-btn);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.hiw-body h3{font-size:16px;font-weight:600;color:#f0eee8;margin-bottom:5px}
+.hiw-body p{font-size:13px;color:rgba(240,238,232,.5);line-height:1.6}
+
+.footer-cta{text-align:center;padding:40px 32px 80px;max-width:600px;margin:0 auto}
+.footer-cta h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);color:#f0eee8;margin-bottom:14px;line-height:1.2}
+.footer-cta p{font-size:14px;color:rgba(240,238,232,.45);margin-bottom:28px}
+
+/* ══════════ QUIZ ══════════ */
+#s-quiz{background:linear-gradient(160deg,#0f0520 0%,#0d1a3a 55%,#150a2e 100%);min-height:100vh}
+.quiz-topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;max-width:700px;margin:0 auto}
+.quiz-brand{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.quiz-steptag{font-size:12px;font-weight:500;color:rgba(240,238,232,.45);background:var(--card-bg);border:1px solid var(--card-border);padding:5px 12px;border-radius:100px}
+.prog-outer{max-width:700px;margin:0 auto;padding:0 32px 10px}
+.prog-track{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.prog-fill{height:4px;background:var(--grad-btn);border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.quiz-body{max-width:700px;margin:0 auto;padding:26px 32px 80px}
+.q-eye{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:11px}
+.q-txt{font-family:'Playfair Display',serif;font-size:clamp(21px,4vw,30px);font-weight:700;color:#f0eee8;line-height:1.3;margin-bottom:28px}
+.q-area{transition:opacity .22s,transform .22s}.q-area.fading{opacity:0;transform:translateX(-10px)}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:14px;padding:14px 17px;cursor:pointer;display:flex;align-items:center;gap:13px;font-size:14px;color:rgba(240,238,232,.82);transition:border-color .15s,background .15s,transform .1s;user-select:none;-webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.08);transform:translateX(4px)}
+.opt.selected{border-color:var(--purple);background:rgba(139,92,246,.14)}
+.opt-ltr{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.06);color:rgba(240,238,232,.4);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s}
+.opt.selected .opt-ltr{background:var(--purple);color:#fff}
+.q-nav{display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+.btn-bk{background:none;border:1px solid var(--card-border);color:rgba(240,238,232,.45);padding:11px 20px;border-radius:100px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s,color .15s}
+.btn-bk:hover{border-color:rgba(139,92,246,.4);color:rgba(240,238,232,.8)}
+.btn-bk:disabled{opacity:0;pointer-events:none}
+.btn-nxt{background:var(--grad-btn);color:#fff;border:none;padding:12px 30px;border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .15s,transform .15s;opacity:.28;pointer-events:none}
+.btn-nxt.on{opacity:1;pointer-events:all}.btn-nxt.on:hover{transform:translateY(-1px);opacity:.9}
+
+/* ══════════ LOADING ══════════ */
+#s-loading{background:linear-gradient(160deg,#0f0520 0%,#0d1a3a 55%,#150a2e 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.ld-brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:44px;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+/* spinner states */
+.ld-spinner-wrap{position:relative;width:88px;height:88px;margin:0 auto 36px}
+.ld-ring{position:absolute;inset:0;width:88px;height:88px;border:2.5px solid rgba(255,255,255,.06);border-top-color:var(--purple);border-radius:50%;animation:spin .85s linear infinite}
+.ld-ring2{position:absolute;width:66px;height:66px;top:11px;left:11px;border:2px solid rgba(255,255,255,.04);border-bottom-color:var(--pink);border-radius:50%;animation:spinr 1.2s linear infinite}
+.ld-checkmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+.ld-checkmark svg{width:44px;height:44px}
+.ld-spinner-wrap.done .ld-ring,.ld-spinner-wrap.done .ld-ring2{animation:none;opacity:0;transition:opacity .3s}
+.ld-spinner-wrap.done .ld-checkmark{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}
+.ld-ready-text{font-size:18px;font-weight:600;color:#f0eee8;opacity:0;margin-bottom:24px;transition:opacity .4s;letter-spacing:.01em}
+.ld-ready-text.show{opacity:1}
+.ld-steps{list-style:none;display:inline-flex;flex-direction:column;gap:11px;text-align:left}
+.ld-step{font-size:13px;color:rgba(240,238,232,.38);display:flex;align-items:center;gap:10px;transition:color .3s}
+.ld-step.active{color:rgba(240,238,232,.88)}.ld-step.done{color:rgba(139,92,246,.75)}
+.ld-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);flex-shrink:0;transition:background .3s}
+.ld-step.active .ld-dot{background:var(--purple);animation:pdot .9s ease infinite}
+.ld-step.done .ld-dot{background:rgba(139,92,246,.7)}
+.ld-proceed{background:var(--grad-btn);color:#fff;border:none;padding:14px 36px;border-radius:100px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity .15s,transform .15s;box-shadow:0 8px 28px rgba(139,92,246,.35);margin-top:28px;opacity:0;pointer-events:none;transition:opacity .5s}
+.ld-proceed.show{opacity:1;pointer-events:all}
+.ld-proceed:hover{transform:translateY(-1px)}
+
+/* ══════════ REPORT ══════════ */
+#s-report{background:#07060f;min-height:100vh}
+.rpt-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:760px;margin:0 auto;border-bottom:1px solid rgba(255,255,255,.05)}
+.rpt-brand{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rpt-tag{font-size:11px;color:rgba(240,238,232,.35);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:4px 11px;border-radius:100px}
+.rpt-body{max-width:720px;margin:0 auto;padding:22px 18px 80px}
+
+/* SCORE CARD */
+.score-card{border-radius:24px;padding:0;margin-bottom:14px;position:relative;overflow:hidden}
+.score-card-bg{padding:28px 24px 24px;position:relative;z-index:1}
+.sc-hi{background:linear-gradient(135deg,#0b2e1e 0%,#0f3d28 50%,#0d2e1e 100%);border:1px solid rgba(16,185,129,.22)}
+.sc-mid{background:linear-gradient(135deg,#2a1e06 0%,#3a2a08 50%,#2a1e06 100%);border:1px solid rgba(245,158,11,.22)}
+.sc-low{background:linear-gradient(135deg,#2a0a0a 0%,#3d0f0f 50%,#2a0a0a 100%);border:1px solid rgba(239,68,68,.22)}
+.sc-glow{position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;opacity:.12;filter:blur(40px);pointer-events:none}
+.sc-hi .sc-glow{background:#10b981}.sc-mid .sc-glow{background:#f59e0b}.sc-low .sc-glow{background:#ef4444}
+.sc-glow2{position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;border-radius:50%;opacity:.07;filter:blur(30px);pointer-events:none}
+.sc-hi .sc-glow2{background:#34d399}.sc-mid .sc-glow2{background:#fbbf24}.sc-low .sc-glow2{background:#f97316}
+
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+.sc-left{flex:1;min-width:160px}
+.sc-report-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;opacity:.6}
+.sc-hi .sc-report-label{color:#34d399}.sc-mid .sc-report-label{color:#fbbf24}.sc-low .sc-report-label{color:#f87171}
+.sc-name{font-family:'Playfair Display',serif;font-size:clamp(18px,3vw,24px);font-weight:700;color:#f0eee8;line-height:1.2;margin-bottom:5px}
+.sc-date{font-size:11px;color:rgba(240,238,232,.35);margin-bottom:14px}
+.sc-summary-text{font-size:13px;line-height:1.65;color:rgba(240,238,232,.65);max-width:320px}
+
+/* ring */
+.sc-ring-wrap{position:relative;width:130px;height:130px;flex-shrink:0}
+.sc-ring-wrap svg{display:block}
+#sr-track{transition:stroke .5s}
+#sr-fill{transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1),stroke .5s}
+.sc-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sc-score-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;line-height:1;color:#f0eee8}
+.sc-denom{font-size:12px;color:rgba(240,238,232,.35);margin-top:3px}
+.sc-band{font-size:11px;font-weight:500;padding:3px 10px;border-radius:100px;margin-top:10px;display:inline-block}
+.sc-hi .sc-band{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.25)}
+.sc-mid .sc-band{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.sc-low .sc-band{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+
+/* metric chips */
+.sc-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;position:relative;z-index:1}
+.sc-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:5px 11px;font-size:11px;color:rgba(240,238,232,.65)}
+.sc-chip b{color:#f0eee8;font-weight:500;margin-right:3px}
+
+/* Score insight strip */
+.sc-insight-strip{background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.06);padding:14px 24px;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.sc-insight-strip p{font-size:13px;color:rgba(240,238,232,.5);line-height:1.55}
+.sc-insight-strip b{color:#f0eee8}
+.sc-icon{font-size:18px;flex-shrink:0}
+
+/* PEEK TEASER */
+.peek-section{margin-bottom:14px}
+.peek-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,238,232,.3);margin-bottom:10px;padding:0 4px}
+.peek-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.peek-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.peek-card-blur{position:absolute;inset:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(7,6,15,.55);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:2}
+.peek-lock{font-size:16px}
+.peek-lock-txt{font-size:10px;color:rgba(240,238,232,.4);font-weight:500}
+.peek-inner-lbl{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,238,232,.25);margin-bottom:6px}
+.peek-inner-line{height:7px;border-radius:3px;background:rgba(255,255,255,.1);margin-bottom:5px}
+.peek-inner-line.short{width:60%}.peek-inner-line.med{width:80%}.peek-inner-line.long{width:95%}
+.peek-inner-badge{height:18px;width:100px;border-radius:100px;background:rgba(139,92,246,.18)}
+
+/* UNLOCK BOX */
+.unlock-box{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(236,72,153,.07));border:1px solid rgba(139,92,246,.28);border-radius:24px;padding:28px 24px;margin-bottom:14px}
+.ub-header{text-align:center;margin-bottom:22px}
+.ub-icon{font-size:28px;margin-bottom:12px}
+.ub-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#f0eee8;margin-bottom:8px}
+.ub-sub{font-size:13px;color:rgba(240,238,232,.5);line-height:1.65;max-width:380px;margin:0 auto}
+.ub-toggle{display:flex;align-items:center;gap:10px;margin-bottom:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px}
+.ub-toggle-btn{flex:1;padding:8px;border-radius:9px;border:none;background:transparent;color:rgba(240,238,232,.45);font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s,color .2s}
+.ub-toggle-btn.active{background:var(--grad-btn);color:#fff}
+.field-lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(240,238,232,.38);margin-bottom:6px}
+.field-in{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 15px;font-size:14px;font-family:'Inter',sans-serif;color:#f0eee8;outline:none;transition:border-color .15s}
+.field-in::placeholder{color:rgba(240,238,232,.22)}
+.field-in:focus{border-color:rgba(139,92,246,.55)}
+.field-in.valid{border-color:rgba(16,185,129,.5)}
+.field-in.invalid{border-color:rgba(239,68,68,.55)}
+.ferr{font-size:11px;color:#f87171;margin-top:5px;display:none}
+.ferr.show{display:block}
+.unlock-form{display:flex;flex-direction:column;gap:13px}
+.btn-unlock{width:100%;background:var(--grad-btn);color:#fff;border:none;padding:14px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;border-radius:12px;cursor:pointer;transition:opacity .15s,transform .15s;box-shadow:0 6px 22px rgba(139,92,246,.3);margin-top:4px}
+.btn-unlock:hover{opacity:.88;transform:translateY(-1px)}
+.ub-privacy{font-size:11px;color:rgba(240,238,232,.28);text-align:center;margin-top:8px}
+
+/* LOCKED SECTIONS */
+.locked-sec{position:relative;border-radius:20px;overflow:hidden;margin-bottom:12px}
+.locked-sec.revealed .blur-ov{display:none}
+.sec-inner{background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:20px}
+/* Fully opaque overlay — content must NOT be readable before unlock */
+.blur-ov{position:absolute;inset:0;background:#0d0b18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;border-radius:20px;border:1px solid rgba(139,92,246,.15)}
+.blur-ov-icon{width:42px;height:42px;border-radius:50%;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.blur-ov-txt{font-size:12px;color:rgba(240,238,232,.45);font-weight:500}
+.r-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,238,232,.3);display:flex;align-items:center;gap:5px;margin-bottom:11px}
+.r-dot{width:5px;height:5px;border-radius:50%;background:var(--purple);flex-shrink:0}
+.cause-badge{display:inline-block;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;font-size:12px;font-weight:500;padding:3px 12px;border-radius:100px;margin-bottom:9px}
+.r-txt{font-size:14px;color:rgba(240,238,232,.7);line-height:1.75}
+.mistake-inner{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.18);border-radius:20px;padding:20px}
+.mistake-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f87171;display:flex;align-items:center;gap:7px;margin-bottom:11px}
+.mis-dot{width:16px;height:16px;border-radius:50%;background:rgba(239,68,68,.18);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.fix-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:440px){.fix-grid{grid-template-columns:1fr}}
+.fix-cell{border-radius:13px;padding:14px}
+.fix-cell.s{background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.18)}
+.fix-cell.st{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.16)}
+.fix-cell.av{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.16)}
+.fix-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.fix-cell.s .fix-lbl{color:#34d399}.fix-cell.st .fix-lbl{color:#f87171}.fix-cell.av .fix-lbl{color:#fbbf24}
+.fix-cell p{font-size:12px;color:rgba(240,238,232,.62);line-height:1.55}
+.salon-inner{background:linear-gradient(135deg,rgba(99,102,241,.13),rgba(139,92,246,.07));border:1px solid rgba(99,102,241,.22);border-radius:20px;padding:20px}
+.salon-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#f0eee8;margin-bottom:9px}
+.salon-why{font-size:13px;color:rgba(240,238,232,.58);line-height:1.7}
+.salon-pill{display:inline-block;background:var(--grad-btn);color:#fff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 13px;border-radius:100px;margin-top:12px}
+
+/* DISCOUNT CARD */
+.discount-card{background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(236,72,153,.1));border:1px solid rgba(245,158,11,.32);border-radius:20px;padding:22px;margin-bottom:12px;position:relative;overflow:hidden}
+.discount-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(245,158,11,.08);pointer-events:none}
+.disc-tag{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:100px;margin-bottom:12px}
+.disc-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fde68a;margin-bottom:7px;line-height:1.2}
+.disc-sub{font-size:13px;color:rgba(240,238,232,.6);line-height:1.65;margin-bottom:14px}
+.disc-meta{font-size:11px;color:rgba(240,238,232,.35)}
+
+.styling-row{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.styling-row:last-child{border-bottom:none}
+.s-icon-box{width:34px;height:34px;border-radius:9px;background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.styling-row p{font-size:13px;color:rgba(240,238,232,.62);line-height:1.6;padding-top:7px}
+.insight-inner{background:linear-gradient(135deg,rgba(236,72,153,.09),rgba(139,92,246,.07));border:1px solid rgba(236,72,153,.2);border-radius:20px;padding:20px}
+.insight-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f9a8d4;display:flex;align-items:center;gap:6px;margin-bottom:11px}
+.insight-q{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:#f0eee8;line-height:1.4;margin-bottom:9px}
+.insight-body{font-size:13px;color:rgba(240,238,232,.58);line-height:1.72}
+.wa-btn{width:100%;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;padding:15px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .15s,transform .15s;box-shadow:0 6px 22px rgba(37,211,102,.2)}
+.wa-btn:hover{opacity:.9;transform:translateY(-1px)}
+.wa-note{font-size:11px;color:rgba(240,238,232,.28);text-align:center;margin-top:7px}
+
+/* ── ENHANCED GATING UX (Fix 5) ── */
+/* Teaser strip shown above unlock form — "Your diagnosis is ready" */
+.diagnosis-ready-strip{
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(236,72,153,.08));
+  border:1px solid rgba(139,92,246,.3);border-radius:16px;
+  padding:14px 18px;margin-bottom:14px;
+}
+.dr-pulse{width:10px;height:10px;border-radius:50%;background:var(--purple);flex-shrink:0;animation:pdot 1.4s ease infinite}
+.dr-text{font-size:13px;color:rgba(240,238,232,.75);line-height:1.5}
+.dr-text strong{color:#f0eee8}
+
+/* Improve blur overlay with "Enter details to unlock" label */
+.blur-ov{cursor:default}
+.blur-ov-cta{font-size:11px;color:rgba(139,92,246,.8);font-weight:500;margin-top:2px}
+
+/* Smooth reveal animation when sections unlock */
+@keyframes revealSection{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.locked-sec.revealed{animation:revealSection .45s ease both !important}
+
+/* Report screen: top scroll anchor */
+#s-report{scroll-margin-top:0}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .4s ease both}
+@media(max-width:600px){
+  .nav,.quiz-topbar,.rpt-nav,.prog-outer,.quiz-body{padding-left:18px;padding-right:18px}
+  .hero-section,.land-section,.footer-cta{padding-left:18px;padding-right:18px}
+  .hero-visual{grid-template-columns:1fr 1fr;padding:0 18px}
+  .hvc:nth-child(3){display:none}
+  .rpt-body{padding:18px 14px 80px}
+  .sc-top{flex-direction:column;align-items:center;text-align:center}
+  .sc-summary-text{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="s-landing" class="screen active">
+  <nav class="nav">
+    <div class="brand">Aura Hair</div>
+    <button class="nav-cta" onclick="startQuiz()">Start Free Analysis</button>
+  </nav>
+
+  <section class="hero-section">
+    <div class="hero-badge"><span class="badge-pulse"></span>AI-Powered Hair Analysis</div>
+    <h1 class="hero-h1">Stop guessing what your<br><em>hair actually needs.</em></h1>
+    <p class="hero-sub">Get your personalised Aura Hair Analysis in 60 seconds — understand your root cause before you spend a rupee.</p>
+    <div class="landing-offer" onclick="startQuiz()">
+      <span class="offer-tag">Exclusive</span>
+      Complete the analysis and unlock <strong style="margin-left:3px">20% off your first treatment</strong> at Aura Hair
+    </div>
+    <div class="hero-cta-wrap">
+      <button class="btn-primary" onclick="startQuiz()">Start Free Analysis</button>
+      <p class="hero-micro">No products. No fluff. Just clarity.</p>
+    </div>
+  </section>
+
+  <div class="hero-visual">
+    <div class="hvc"><div class="hvc-inner hvc1"><div class="hvc-overlay"></div><span class="hvc-tag">Hair health</span></div></div>
+    <div class="hvc"><div class="hvc-inner hvc2"><div class="hvc-overlay"></div><span class="hvc-tag">Scalp care</span></div></div>
+    <div class="hvc"><div class="hvc-inner hvc3"><div class="hvc-overlay"></div><span class="hvc-tag">Confidence</span></div></div>
+  </div>
+
+  <section class="land-section">
+    <div class="sec-eyebrow">The problem</div>
+    <h2 class="sec-h2">Why most hair routines<br><em>don't actually work</em></h2>
+    <div class="grid3">
+      <div class="lcard"><div class="lcard-icon">🎯</div><h3>You're fixing symptoms, not causes</h3><p>Most people treat what they see — frizz, dullness, breakage. The actual cause goes untouched and the cycle repeats.</p></div>
+      <div class="lcard"><div class="lcard-icon">🌀</div><h3>Hair fall isn't always the real issue</h3><p>Hair fall is usually a downstream effect. The root cause is often scalp imbalance, diet, or a mismatch in washing routine.</p></div>
+      <div class="lcard"><div class="lcard-icon">⚡</div><h3>Styling problems start with your scalp</h3><p>If your style never holds, your shampoo is likely stripping your scalp barrier — making every product fight an uphill battle.</p></div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-top:20px">
+    <div class="sec-eyebrow">What you get</div>
+    <h2 class="sec-h2">Your complete <em>hair report</em></h2>
+    <div class="grid4">
+      <div class="lcard"><div class="prev-row"><div class="pdot" style="background:#10b981"></div><span class="prev-label">Score</span></div><h4>Hair Health Score</h4><p>Personalised score out of 100 with visual breakdown.</p></div>
+      <div class="lcard"><div class="prev-row"><div class="pdot" style="background:#8b5cf6"></div><span class="prev-label">Analysis</span></div><h4>Root Cause Diagnosis</h4><p>Understand exactly what's driving your hair issues.</p></div>
+      <div class="lcard"><div class="prev-row"><div class="pdot" style="background:#ef4444"></div><span class="prev-label">Insight</span></div><h4>Biggest Mistake</h4><p>The one thing you're doing that's actively making things worse.</p></div>
+      <div class="lcard"><div class="prev-row"><div class="pdot" style="background:#f59e0b"></div><span class="prev-label">Offer</span></div><h4>20% Off First Treatment</h4><p>Unlock an exclusive discount on your recommended Aura Hair treatment.</p></div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-top:20px">
+    <div class="sec-eyebrow">How it works</div>
+    <h2 class="sec-h2">Three steps to clarity</h2>
+    <div class="hiw-steps">
+      <div class="hiw-step"><div class="hiw-num">1</div><div class="hiw-body"><h3>Answer 8 quick questions</h3><p>About your scalp, texture, habits and concerns. Under 60 seconds.</p></div></div>
+      <div class="hiw-step"><div class="hiw-num">2</div><div class="hiw-body"><h3>We analyse your hair pattern</h3><p>Our diagnostic engine maps your inputs to root causes and builds your personalised report.</p></div></div>
+      <div class="hiw-step"><div class="hiw-num">3</div><div class="hiw-body"><h3>Unlock your full report + discount</h3><p>Your score is shown instantly. Enter your name and contact to unlock the full diagnosis and your exclusive 20% off voucher.</p></div></div>
+    </div>
+  </section>
+
+  <section class="footer-cta">
+    <h2>Ready to understand your hair?</h2>
+    <p>Takes 60 seconds. Completely free. Includes 20% off your first Aura Hair treatment.</p>
+    <button class="btn-primary" onclick="startQuiz()">Get Your Hair Report</button>
+  </section>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div id="s-quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="quiz-brand">Aura Hair</div>
+    <div class="quiz-steptag" id="step-tag">Step 1 of 8</div>
+  </div>
+  <div class="prog-outer">
+    <div class="prog-track"><div class="prog-fill" id="prog" style="width:12.5%"></div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-area" id="q-area"></div>
+    <div class="q-nav">
+      <button class="btn-bk" id="btn-bk" onclick="prevQ()" disabled>← Back</button>
+      <button class="btn-nxt" id="btn-nxt" onclick="nextQ()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LOADING ══════════ -->
+<div id="s-loading" class="screen">
+  <div class="ld-brand">Aura Hair</div>
+  <div class="ld-spinner-wrap" id="ld-spinner">
+    <div class="ld-ring"></div>
+    <div class="ld-ring2"></div>
+    <div class="ld-checkmark">
+      <svg viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="22" r="20" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+        <circle cx="22" cy="22" r="20" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="125" stroke-dashoffset="125" id="ld-check-ring" style="transition:stroke-dashoffset 0.5s ease;transform:rotate(-90deg);transform-origin:center"/>
+        <path d="M13 22l6 6 12-12" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26" stroke-dashoffset="26" id="ld-check-path" style="transition:stroke-dashoffset 0.4s ease 0.3s"/>
+      </svg>
+    </div>
+  </div>
+  <div class="ld-ready-text" id="ld-ready">✦ Your report is ready</div>
+  <ul class="ld-steps" id="ld-steps">
+    <li class="ld-step"><span class="ld-dot"></span>Reading your hair profile…</li>
+    <li class="ld-step"><span class="ld-dot"></span>Analysing scalp condition…</li>
+    <li class="ld-step"><span class="ld-dot"></span>Mapping root cause…</li>
+    <li class="ld-step"><span class="ld-dot"></span>Building your fix plan…</li>
+    <li class="ld-step"><span class="ld-dot"></span>Preparing your report…</li>
+  </ul>
+  <button class="ld-proceed" id="ld-proceed" onclick="goTo('s-report')">View My Report →</button>
+</div>
+
+<!-- ══════════ REPORT ══════════ -->
+<div id="s-report" class="screen">
+  <nav class="rpt-nav">
+    <div class="rpt-brand">Aura Hair</div>
+    <div class="rpt-tag">AI Hair Report</div>
+  </nav>
+  <div class="rpt-body">
+
+    <!-- SCORE -->
+    <div class="score-card fade-up sc-low" id="score-card" style="animation-delay:.05s">
+      <div class="sc-glow"></div><div class="sc-glow2"></div>
+      <div class="score-card-bg">
+        <div class="sc-top">
+          <div class="sc-left">
+            <div class="sc-report-label">Aura Hair — AI Report</div>
+            <div class="sc-name" id="sc-name">Your Hair Report</div>
+            <div class="sc-date" id="sc-date"></div>
+            <p class="sc-summary-text" id="sc-summary"></p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div class="sc-ring-wrap">
+              <svg width="130" height="130" viewBox="0 0 130 130">
+                <circle id="sr-track" cx="65" cy="65" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="9"/>
+                <circle id="sr-fill" cx="65" cy="65" r="54" fill="none" stroke="#8b5cf6"
+                  stroke-width="9" stroke-dasharray="339" stroke-dashoffset="339"
+                  stroke-linecap="round" transform="rotate(-90 65 65)"/>
+              </svg>
+              <div class="sc-ring-center">
+                <div class="sc-score-num" id="score-num">0</div>
+                <div class="sc-denom">/100</div>
+              </div>
+            </div>
+            <div class="sc-band" id="sc-band">Calculating…</div>
+          </div>
+        </div>
+        <div class="sc-chips" id="sc-chips"></div>
+      </div>
+      <div class="sc-insight-strip" id="sc-strip">
+        <div class="sc-icon" id="sc-strip-icon"></div>
+        <p id="sc-strip-text"></p>
+      </div>
+    </div>
+
+    <!-- PEEK TEASER -->
+    <div class="peek-section fade-up" style="animation-delay:.12s">
+      <div class="peek-label">Locked in your report</div>
+      <div class="peek-grid" id="peek-grid">
+        <div class="peek-card">
+          <div class="peek-inner-lbl">Root cause</div>
+          <div class="peek-inner-line long"></div><div class="peek-inner-line med"></div><div class="peek-inner-line short"></div>
+          <div class="peek-card-blur"><div class="peek-lock">🔒</div><div class="peek-lock-txt">Diagnosis</div></div>
+        </div>
+        <div class="peek-card">
+          <div class="peek-inner-lbl">Biggest mistake</div>
+          <div class="peek-inner-line med"></div><div class="peek-inner-line long"></div><div class="peek-inner-line short"></div>
+          <div class="peek-card-blur"><div class="peek-lock">🔒</div><div class="peek-lock-txt">Key mistake</div></div>
+        </div>
+        <div class="peek-card">
+          <div class="peek-inner-lbl">Fix plan</div>
+          <div class="peek-inner-badge"></div>
+          <div style="height:7px;border-radius:3px;background:rgba(16,185,129,.15);margin-top:6px"></div>
+          <div style="height:7px;border-radius:3px;background:rgba(239,68,68,.12);margin-top:5px"></div>
+          <div class="peek-card-blur"><div class="peek-lock">🔒</div><div class="peek-lock-txt">Fix plan</div></div>
+        </div>
+        <div class="peek-card">
+          <div class="peek-inner-lbl">Treatment offer</div>
+          <div style="height:20px;border-radius:100px;background:linear-gradient(135deg,rgba(245,158,11,.25),rgba(236,72,153,.2));margin-bottom:6px"></div>
+          <div class="peek-inner-line med"></div><div class="peek-inner-line short"></div>
+          <div class="peek-card-blur"><div class="peek-lock">🔒</div><div class="peek-lock-txt">20% off voucher</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fix 5: Teaser strip — "diagnosis is ready" shown before unlock -->
+    <div class="diagnosis-ready-strip fade-up" id="diag-ready-strip" style="animation-delay:.15s">
+      <div class="dr-pulse"></div>
+      <div class="dr-text"><strong>Your diagnosis is ready.</strong> Enter your details below to unlock your full report — including your root cause, fix plan, and exclusive 20% off voucher.</div>
+    </div>
+
+    <!-- UNLOCK FORM -->
+    <div class="unlock-box fade-up" id="unlock-box" style="animation-delay:.18s">
+      <div class="ub-header">
+        <div class="ub-icon">✦</div>
+        <div class="ub-title">Unlock your full report</div>
+        <p class="ub-sub">Enter your name and contact to reveal your complete diagnosis, fix plan, and your exclusive <strong style="color:#fde68a">20% off first treatment</strong> voucher.</p>
+      </div>
+      <div class="unlock-form">
+        <div>
+          <label class="field-lbl">Your name <span style="color:#f87171">*</span></label>
+          <input class="field-in" type="text" id="f-name" placeholder="e.g. Priya" autocomplete="given-name">
+          <div class="ferr" id="e-name">Please enter your name</div>
+        </div>
+        <div>
+          <label class="field-lbl" style="margin-bottom:8px">How would you like to be contacted? <span style="color:#f87171">*</span></label>
+          <div class="ub-toggle">
+            <button class="ub-toggle-btn active" id="tog-phone" onclick="switchContact('phone')">📱 Phone</button>
+            <button class="ub-toggle-btn" id="tog-email" onclick="switchContact('email')">✉️ Email</button>
+          </div>
+        </div>
+        <div id="phone-field">
+          <label class="field-lbl">Phone number</label>
+          <input class="field-in" type="tel" id="f-phone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" autocomplete="tel">
+          <div class="ferr" id="e-phone">Enter a valid 10-digit phone number</div>
+        </div>
+        <div id="email-field" style="display:none">
+          <label class="field-lbl">Email address</label>
+          <input class="field-in" type="email" id="f-email" placeholder="e.g. hello@gmail.com" autocomplete="email">
+          <div class="ferr" id="e-email">Enter a valid email address</div>
+        </div>
+        <button class="btn-unlock" onclick="tryUnlock()">Unlock Full Report + 20% Off →</button>
+        <p class="ub-privacy">🔒 Your details stay private. Aura Hair will never spam you.</p>
+      </div>
+    </div>
+
+    <!-- LOCKED SECTIONS -->
+    <div class="locked-sec fade-up" id="ls-diag" style="animation-delay:.22s">
+      <div class="sec-inner"><div class="r-lbl"><span class="r-dot"></span>Root cause diagnosis</div><div class="cause-badge" id="r-cause"></div><p class="r-txt" id="r-diag"></p></div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock to see your diagnosis</div><div class="blur-ov-cta">Enter your details to unlock ↑</div></div>
+    </div>
+
+    <div class="locked-sec fade-up" id="ls-mistake" style="animation-delay:.26s">
+      <div class="mistake-inner"><div class="mistake-lbl"><div class="mis-dot">⚠</div>Your biggest mistake</div><p class="r-txt" id="r-mistake"></p></div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock to reveal your mistake</div><div class="blur-ov-cta">Enter your details to unlock ↑</div></div>
+    </div>
+
+    <div class="locked-sec fade-up" id="ls-fix" style="animation-delay:.28s">
+      <div class="sec-inner"><div class="r-lbl"><span class="r-dot"></span>Your fix plan</div>
+        <div class="fix-grid">
+          <div class="fix-cell s"><div class="fix-lbl">Start</div><p id="r-start"></p></div>
+          <div class="fix-cell st"><div class="fix-lbl">Stop</div><p id="r-stop"></p></div>
+          <div class="fix-cell av"><div class="fix-lbl">Avoid</div><p id="r-avoid"></p></div>
+        </div>
+      </div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock your fix plan</div></div>
+    </div>
+
+    <div class="locked-sec fade-up" id="ls-salon" style="animation-delay:.3s">
+      <div class="salon-inner"><div class="r-lbl" style="color:rgba(240,238,232,.28)"><span class="r-dot" style="background:#6366f1"></span>Aura Hair — recommended treatment</div><div class="salon-name" id="r-treatment"></div><p class="salon-why" id="r-treat-why"></p><div class="salon-pill" id="r-treat-badge"></div></div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock treatment recommendation</div></div>
+    </div>
+
+    <!-- DISCOUNT (locked) -->
+    <div class="locked-sec fade-up" id="ls-discount" style="animation-delay:.32s">
+      <div class="discount-card">
+        <div class="disc-tag">🎁 Exclusive Offer</div>
+        <div class="disc-title">20% Off Your First Treatment</div>
+        <p class="disc-sub" id="r-disc-sub">Book your recommended treatment at Aura Hair and receive 20% off your first visit — exclusively for completing this analysis.</p>
+        <p class="disc-meta">Valid for 30 days · One redemption per customer · Mention "Aura Analysis" when booking</p>
+      </div>
+      <div class="blur-ov"><div class="blur-ov-icon">🎁</div><div class="blur-ov-txt">Unlock your exclusive discount</div></div>
+    </div>
+
+    <div class="locked-sec fade-up" id="ls-styling" style="animation-delay:.34s">
+      <div class="sec-inner"><div class="r-lbl"><span class="r-dot"></span>Styling simplifier</div><div id="r-styling"></div></div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock styling tips</div></div>
+    </div>
+
+    <div class="locked-sec fade-up" id="ls-insight" style="animation-delay:.36s">
+      <div class="insight-inner"><div class="insight-lbl">✦ Aura Insight</div><div class="insight-q" id="r-insight-q"></div><p class="insight-body" id="r-insight-body"></p></div>
+      <div class="blur-ov"><div class="blur-ov-icon">🔒</div><div class="blur-ov-txt">Unlock your Aura Insight</div></div>
+    </div>
+
+    <!-- WA (shown after unlock) -->
+    <div id="wa-wrap" style="display:none" class="fade-up">
+      <button class="wa-btn" onclick="openWA()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Book at Aura Hair via WhatsApp
+      </button>
+      <p class="wa-note">Mention "Aura Analysis" to claim your 20% off</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── QUIZ DATA ── */
+const Qs=[
+  {ey:"Hair fall",q:"How much hair do you lose on an average day?",k:"fall",opts:["A few strands — barely noticeable","Moderate — some in shower or brush","Quite a lot — I notice it everywhere","Severe — visibly thinning patches"]},
+  {ey:"Scalp condition",q:"How does your scalp usually feel?",k:"scalp",opts:["Oily or greasy within a few hours","Dry, flaky or itchy","Normal — no real issues","Mixed — oily roots, dry sensitive ends"]},
+  {ey:"Hair texture",q:"Which best describes your hair right now?",k:"texture",opts:["Fine and limp — loses shape fast","Coarse, frizzy and hard to manage","Wavy or curly — always tangled","Smooth but dull, flat and lifeless"]},
+  {ey:"Washing habits",q:"How often do you wash your hair?",k:"wash",opts:["Every day","Every 2–3 days","Once a week","Less than once a week"]},
+  {ey:"Heat styling",q:"How often do you use heat tools?",k:"heat",opts:["Daily","3–4 times a week","Once a week or less","Rarely or never"]},
+  {ey:"Products",q:"What do you regularly use on your hair?",k:"product",opts:["Multiple — serums, oils, sprays, masks","Just shampoo and conditioner","Dry shampoo as a regular substitute","Very little — mostly nothing"]},
+  {ey:"Chemical treatments",q:"Any chemical treatments in the last 6 months?",k:"chem",opts:["Yes — colour, bleach or highlights","Yes — smoothening, rebonding or keratin","Yes — multiple different treatments","None at all"]},
+  {ey:"Primary concern",q:"What's your single biggest hair frustration?",k:"concern",opts:["Hair fall — it's affecting my confidence","Frizz and dryness — always looks rough","Style never holds — gone by midday","No volume — flat and lifeless all day"]}
+];
+
+let curQ=0,ans={},sel=null;
+let contactMode='phone';
+
+/* ── QUIZ ── */
+function startQuiz(){goTo('s-quiz');renderQ();}
+
+function renderQ(){
+  sel=null;
+  const q=Qs[curQ];
+  const pct=((curQ+1)/Qs.length)*100;
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('step-tag').textContent='Step '+(curQ+1)+' of 8';
+  document.getElementById('btn-bk').disabled=curQ===0;
+  document.getElementById('btn-nxt').classList.remove('on');
+  const area=document.getElementById('q-area');
+  area.classList.add('fading');
+  setTimeout(()=>{
+    const L=['A','B','C','D'];
+    area.innerHTML=`<div class="q-eye">${q.ey}</div><div class="q-txt">${q.q}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<div class="opt" id="o${i}" onclick="pick(${i})"><div class="opt-ltr">${L[i]}</div><span>${o}</span></div>`).join('')}</div>`;
+    area.classList.remove('fading');
+  },200);
+}
+
+function pick(i){
+  sel=i;
+  document.querySelectorAll('.opt').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  document.getElementById('btn-nxt').classList.add('on');
+}
+
+function nextQ(){
+  if(sel===null)return;
+  ans[Qs[curQ].k]=sel;
+  curQ++;
+  if(curQ>=Qs.length){goTo('s-loading');runLoading();}
+  else renderQ();
+}
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+
+/* ── LOADING ── */
+function runLoading(){
+  buildReport();
+  const steps=document.querySelectorAll('#ld-steps .ld-step');
+  let i=0;
+  function tick(){
+    if(i>0)steps[i-1].classList.replace('active','done');
+    if(i<steps.length){steps[i].classList.add('active');i++;setTimeout(tick,400);}
+    else{
+      // All done — show completion state
+      setTimeout(()=>{
+        const wrap=document.getElementById('ld-spinner');
+        wrap.classList.add('done');
+        // animate check ring
+        const cr=document.getElementById('ld-check-ring');
+        const cp=document.getElementById('ld-check-path');
+        if(cr){cr.style.strokeDashoffset='0';}
+        if(cp){cp.style.strokeDashoffset='0';}
+        // show ready text + button
+        setTimeout(()=>{
+          document.getElementById('ld-ready').classList.add('show');
+          document.getElementById('ld-proceed').classList.add('show');
+        },500);
+      },300);
+    }
+  }
+  setTimeout(tick,100);
+}
+
+/* ── SCORE ENGINE ── */
+function calcScore(){
+  let s=100;
+  s-=[0,14,22,30][ans.fall]||0;
+  s-=[10,14,0,9][ans.scalp]||0;
+  s-=[9,7,5,0][ans.heat]||0;
+  s-=[7,0,4,10][ans.wash]||0;
+  s-=[4,7,11,0][ans.chem]||0;
+  s-=[3,0,8,4][ans.product]||0;
+  s-=[0,4,6,9][ans.texture]||0;
+  return Math.max(18,Math.min(s,96));
+}
+
+function getProfile(){
+  const a=ans;
+  if(a.scalp===0&&a.fall>=1)return'scalp_over';
+  if((a.scalp===1||a.texture===1)&&a.heat<=1)return'heat_dry';
+  if(a.chem<=2)return'chem_damage';
+  if(a.fall>=2)return'hair_fall';
+  if(a.concern===2||a.concern===3)return'styling_mis';
+  return'maintenance';
+}
+
+/* ── PROFILES ── */
+const P={
+  scalp_over:{cause:'Scalp Overproduction',diag:'Your scalp is generating excess sebum that is actively clogging hair follicles at the root. This is not healthy hair — it signals an imbalanced scalp microbiome that suffocates follicles and creates the exact environment for progressive hair loss. The buildup forms a physical barrier that blocks nutrients from reaching the hair bulb.',mistake:'You are likely washing less often thinking it will balance your oil production. This makes things significantly worse. Infrequent washing allows sebum to harden around the follicle. If you are applying conditioner near your roots or relying on dry shampoo between washes, you are compounding the blockage every single time.',start:'Scalp-targeted shampoo with salicylic acid or zinc pyrithione, three times per week',stop:'Applying conditioner anywhere above the ears — it accelerates root buildup directly',avoid:'Dry shampoo as a daily substitute — it layers on top of existing sebum and hardens it further',treatment:'Scalp Detox Treatment',twhy:'A professional scalp detox dissolves sebum and product buildup that regular home washing cannot reach. It clears follicle entrances and resets the scalp microbiome in one session. No at-home product delivers this level of follicle access.',tbadge:'High Priority',styling:[{i:'💧',t:'Water-based styling products only — oils and creams activate root sebum faster and compound the buildup'},{i:'🌬️',t:'Blow-dry on cool setting only — heat activates sebaceous glands and escalates oiliness at the root'},{i:'📅',t:'Style only on wash days — restyling mid-week distributes scalp oil through the full hair length'}],iq:'What if your "oily hair" is actually your scalp crying out for help?',ib:'Excess oil is almost never about having a naturally oily scalp. It is usually a stress response — the scalp overproduces sebum when its barrier has been disrupted by harsh shampoos, incorrect washing frequency, or product buildup. The fix is restoration, not more stripping.',strip:'Your scalp\'s oil production cycle is working against your hair growth right now.',sicon:'⚠️'},
+  heat_dry:{cause:'Heat & Barrier Damage',diag:'Your hair\'s moisture barrier is chronically compromised from regular heat exposure combined with a dry scalp tendency. The cortex of each strand is dehydrated — this causes brittleness, mid-shaft breakage, persistent frizz, and the rough texture that refuses to smooth regardless of what products you apply on top.',mistake:'You are using heat tools without adequate protection, or a shampoo that is too stripping for your type. This removes the protective lipid layer faster than your scalp can replace it. Without that barrier, every single wash strips more moisture than it delivers — and no conditioner can reverse that in the shower.',start:'A quality heat protectant applied to damp hair before every single blow-dry — this step is genuinely non-negotiable',stop:'Using heat above 185°C or any SLS-containing shampoo more than twice per week',avoid:'Towel-rubbing wet hair — hair is most fragile when wet and the friction causes microscopic breakage at scale',treatment:'Deep Nourishment & Keratin Infusion',twhy:'Your hair needs professional-grade moisture and protein delivered into the cortex layer — not applied to the surface. A salon deep-conditioning treatment with heat activation achieves in 45 minutes what three months of careful home care approximates. The keratin component smooths the cuticle and reduces breakage within days.',tbadge:'Strongly Recommended',styling:[{i:'🧴',t:'Leave-in conditioner on damp hair before drying — this single step eliminates the majority of your frizz'},{i:'✂️',t:'Trim every seven weeks — brittle ends travel upward and make the full length appear rough'},{i:'🌙',t:'One overnight oil treatment weekly restores scalp lipids faster than any daily serum'}],iq:'How much of your frizz is actually your shampoo\'s fault?',ib:'Most frizz originates at the scalp, not the ends. When your scalp\'s lipid barrier is stripped by sulphate-heavy shampoos, the hair shaft dries unevenly from root to tip — and no styling product applied at the end of a wash routine can compensate for that foundational damage.',strip:'Your moisture barrier needs rebuilding from the inside out — not more products on top.',sicon:'💧'},
+  chem_damage:{cause:'Chemical Processing Damage',diag:'Your hair\'s structural integrity has been weakened by chemical treatments. Whether colour, bleach or smoothening — these processes break the disulphide bonds that give hair its strength and elasticity. The result is a porous, brittle shaft that absorbs and loses moisture unevenly, which explains why your hair behaves differently in different weather and after different products.',mistake:'You are trying to fix chemically damaged hair by layering more products instead of addressing the structural deficit. Surface-coating serums and sprays create temporary smoothness but do not solve the underlying porosity issue. Most over-the-counter products lack the active concentrations required to make a real structural difference.',start:'Bond-repair treatments with active ingredients — olaplex-type formulas applied weekly alongside a protein-rich conditioner',stop:'Any additional chemical processing until your hair has had at least three months to rebuild its structural integrity',avoid:'High heat on chemically treated hair — porous strands lose moisture rapidly under heat and break far more easily',treatment:'Bond Repair & Strengthening Treatment',twhy:'A professional bond repair treatment works inside the cortex to reconstruct broken disulphide bonds — the only genuine way to reverse chemical damage, not just mask it. At Aura Hair this treatment is personalised to your specific chemical history and current porosity, which dramatically improves outcomes.',tbadge:'Book Urgently',styling:[{i:'🫧',t:'Use a microfibre towel only — chemically treated hair tangles catastrophically with regular towels when wet'},{i:'🧪',t:'pH-balanced or colour-safe shampoo only — standard formulas accelerate bond breakdown and fade faster'},{i:'🌡️',t:'Air-dry whenever possible — every degree of heat increases moisture loss through the compromised cuticle'}],iq:'Are your products repairing your hair — or just making it look repaired?',ib:'There is a significant difference between products that coat the hair shaft and products that actually repair it. Most mainstream serums and masks operate by filling surface damage temporarily. Genuine bond repair requires specific active ingredients that work at a molecular level inside the cortex.',strip:'Chemical treatments have left your hair structurally weaker than it appears on the surface.',sicon:'🔬'},
+  hair_fall:{cause:'Follicle Fatigue & Nutritional Gap',diag:'Your hair fall pattern suggests a combination of follicle fatigue and internal depletion. Hair follicles are among the most metabolically active cells in the body — they are first to be deprioritised when the body experiences nutritional deficits, chronic stress or hormonal shifts. What you see on your brush is a downstream symptom of what is happening internally.',mistake:'You are treating the symptom — addressing the hair and scalp externally — while ignoring the source. No topical treatment can fully compensate for a sustained protein deficit, chronic dehydration or elevated cortisol. External care matters, but right now it is amplifying a weak internal signal and achieving less than it should.',start:'Daily biotin and iron supplement combined with increasing protein in at least two meals per day — starting today',stop:'Skipping meals or going more than six hours without eating — blood sugar instability directly affects cortisol which disrupts follicle cycling',avoid:'Excessive caffeine without hydration — a known vasoconstrictor that measurably reduces blood circulation to the scalp',treatment:'Scalp Growth Stimulation Treatment',twhy:'A professional scalp treatment improves microcirculation at the follicle level, directly delivering nutrients to hair bulbs that are currently deprived. Combined with growth-activating topical actives applied during the session, this creates the internal environment for visible regrowth. The effect compounds significantly when paired with the dietary changes above.',tbadge:'Treat Now',styling:[{i:'💆',t:'Three-minute scalp massage during shampooing — clinically supported for stimulating follicle activity at zero extra cost'},{i:'🌿',t:'Caffeine-based scalp serum at roots — strong clinical evidence for extending the active growth phase'},{i:'📏',t:'Avoid tight hairstyles — constant tension on already-fragile follicles accelerates thinning at the hairline and temples'}],iq:'What if your hair fall has almost nothing to do with your hair?',ib:'The vast majority of diffuse hair fall in the 22–35 age group is driven by factors that have nothing to do with the hair itself — nutrient deficiencies, sleep quality, stress hormones and gut health all have direct pathways to follicle behaviour. The scalp is a window into your internal health, and what you see there is a signal worth paying close attention to.',strip:'Your hair fall is most likely a signal from your body — not just a scalp problem.',sicon:'📊'},
+  styling_mis:{cause:'Styling Technique Mismatch',diag:'Your hair type and your current approach to styling are fundamentally misaligned. You are working against your hair\'s natural structure instead of with it — which explains why no style holds, time invested is disproportionate to results, and your hair always seems somehow wrong even after significant effort. This is not a product quality issue. It is a technique and product-type compatibility issue.',mistake:'You are using products designed for a different hair type or porosity level than yours. Heavy creams on fine hair weight it flat within the hour. Light sprays on coarse hair provide no real hold. Using the wrong base product means every additional product you apply is compensating for a mismatch rather than building on a foundation.',start:'Identify your hair porosity — drop a clean strand in water; fast sinking means high porosity, floating means low — and choose products matched to that result',stop:'Using three or more products in a single styling session — simplify to one styler and one finisher maximum',avoid:'Rubbing hair dry with a towel — it disrupts the cuticle pattern and creates frizz before styling has even begun',treatment:'Texture Assessment & Blow-Out Service',twhy:'A professional blow-out and texture assessment does not just style your hair for the day. Our stylist will assess your porosity, texture pattern and damage level in person and demonstrate the exact technique that works for your specific hair. This single session will reframe your approach for months.',tbadge:'Time-Saving Priority',styling:[{i:'🎯',t:'Two products maximum for daily styling — one styler, one finisher. More equals more time and more friction'},{i:'🔄',t:'Plop or diffuse instead of towel drying — reduces drying time and eliminates frizz simultaneously'},{i:'📱',t:'One tutorial specifically for your texture type — most styling mistakes come from following advice for a different hair type'}],iq:'What if you\'ve never actually seen what your hair is truly capable of?',ib:'When hair is consistently treated with the wrong technique and products, it adapts to underperform. Most people in this pattern have never experienced their hair at its actual potential. A single correctly executed styling session with the right approach is often enough to fundamentally change your relationship with your hair.',strip:'You\'re working harder than you need to — your hair just needs the right approach.',sicon:'✨'},
+  maintenance:{cause:'Routine & Maintenance Gap',diag:'Your hair shows the classic signs of a maintenance gap — gradual decline in density, vitality and appearance that happens when a routine exists but does not address the specific needs of your hair type. Nothing you are doing is dramatically wrong. But nothing is specifically right either, and hair health requires specific, consistent input to maintain itself properly over time.',mistake:'You are running a generic routine on a specific problem. Standard advice — wash regularly, condition, maybe use a serum — is designed for average hair with average concerns. Your hair is telling you it needs something more targeted, and the gap between what you are giving it and what it actually needs is showing up as the issue you most notice day to day.',start:'A three-to-five minute scalp massage during every wash — this single habit has the most clinical evidence for maintaining follicle health over time',stop:'Generic shampoo chosen by habit or price — swap for one chosen specifically for your scalp type',avoid:'Long gaps between trims — split ends travel upward and create the appearance of poor hair health across the entire length',treatment:'Hair Health Reset Treatment',twhy:'A salon Hair Health Reset is not a single service — it begins with an in-person scalp and strand assessment that identifies exactly what your routine is missing, followed by the most impactful corrective treatment for your current state. At Aura Hair this consultation is included, with no extra charge.',tbadge:'Good Starting Point',styling:[{i:'↕️',t:'Alternate your parting every few days — reduces follicle stress at the parting line and adds immediate visual volume'},{i:'✂️',t:'A skilled cut with internal layers adds more perceived volume and health than any single product on the market'},{i:'🚿',t:'Cold water final rinse after every wash — closes the cuticle and makes each strand appear visibly thicker'}],iq:'What does "healthy hair" actually mean for your specific type?',ib:'Healthy hair looks different on every person. The biggest mistake people make is benchmarking against someone else\'s hair type, texture and routine. Your goal is not to match a standard — it is to understand your specific needs and build the simplest possible routine that meets them consistently, every time.',strip:'Small, targeted changes to your routine will deliver noticeably better hair within weeks.',sicon:'🌱'}
+};
+
+/* ── BUILD REPORT ── */
+function buildReport(){
+  const score=calcScore();
+  const prof=getProfile();
+  const d=P[prof];
+  let cls,band,ringColor,sumText;
+  if(score<=40){cls='sc-low';band='Needs urgent care';ringColor='#ef4444';sumText='Your hair is under significant stress. The good news: the issues driving this score are correctable — and your report gives you the exact roadmap.';}
+  else if(score<=70){cls='sc-mid';band='Needs focused care';ringColor='#f59e0b';sumText='Your hair is manageable but not optimised. Several factors are quietly working against you. The right targeted changes will make a visible difference quickly.';}
+  else{cls='sc-hi';band='Good foundation';ringColor='#10b981';sumText='Your hair has a solid baseline with specific areas to improve. A few well-targeted changes — and one good treatment — will take you from good to genuinely great.';}
+
+  // set score card class
+  const sc=document.getElementById('score-card');
+  sc.className='score-card fade-up '+cls;
+  document.getElementById('sc-band').textContent=band;
+  document.getElementById('sc-date').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sc-summary').textContent=sumText;
+
+  // ring color
+  const circ=2*Math.PI*54;
+  const fill=document.getElementById('sr-fill');
+  fill.setAttribute('stroke',ringColor);
+  fill.setAttribute('stroke-dasharray',circ.toFixed(1));
+  fill.setAttribute('stroke-dashoffset',circ.toFixed(1));
+
+  // chips
+  const fallL=['Minimal fall','Moderate fall','High fall','Severe fall'];
+  const sclL=['Oily scalp','Dry scalp','Normal scalp','Mixed scalp'];
+  const texL=['Fine hair','Coarse hair','Wavy hair','Flat hair'];
+  document.getElementById('sc-chips').innerHTML=
+    `<div class="sc-chip"><b>${fallL[ans.fall]||'—'}</b></div>`+
+    `<div class="sc-chip"><b>${sclL[ans.scalp]||'—'}</b></div>`+
+    `<div class="sc-chip"><b>${texL[ans.texture]||'—'}</b></div>`;
+
+  // insight strip
+  document.getElementById('sc-strip-icon').textContent=d.sicon;
+  document.getElementById('sc-strip-text').innerHTML=d.strip;
+
+  // locked content
+  document.getElementById('r-cause').textContent=d.cause;
+  document.getElementById('r-diag').textContent=d.diag;
+  document.getElementById('r-mistake').textContent=d.mistake;
+  document.getElementById('r-start').textContent=d.start;
+  document.getElementById('r-stop').textContent=d.stop;
+  document.getElementById('r-avoid').textContent=d.avoid;
+  document.getElementById('r-treatment').textContent=d.treatment;
+  document.getElementById('r-treat-why').textContent=d.twhy;
+  document.getElementById('r-treat-badge').textContent=d.tbadge;
+  document.getElementById('r-disc-sub').textContent='Book your recommended '+d.treatment+' at Aura Hair and receive 20% off your first visit — exclusively for completing this analysis.';
+  document.getElementById('r-styling').innerHTML=d.styling.map(t=>`<div class="styling-row"><div class="s-icon-box">${t.i}</div><p>${t.t}</p></div>`).join('');
+  document.getElementById('r-insight-q').textContent=d.iq;
+  document.getElementById('r-insight-body').textContent=d.ib;
+
+  // animate ring + count-up on report show
+  window._reportScore=score;
+  window._reportRingCirc=circ;
+}
+
+function animateReport(){
+  const score=window._reportScore||0;
+  const circ=window._reportRingCirc||(2*Math.PI*54);
+  setTimeout(()=>{
+    const offset=circ*(1-score/100);
+    document.getElementById('sr-fill').style.strokeDashoffset=offset.toFixed(1);
+    let n=0;
+    const step=1400/score;
+    const iv=setInterval(()=>{n=Math.min(n+1,score);document.getElementById('score-num').textContent=n;if(n>=score)clearInterval(iv);},step);
+  },120);
+}
+
+/* ── CONTACT TOGGLE ── */
+function switchContact(mode){
+  contactMode=mode;
+  document.getElementById('tog-phone').classList.toggle('active',mode==='phone');
+  document.getElementById('tog-email').classList.toggle('active',mode==='email');
+  document.getElementById('phone-field').style.display=mode==='phone'?'block':'none';
+  document.getElementById('email-field').style.display=mode==='email'?'block':'none';
+  // clear errors
+  ['f-phone','f-email'].forEach(id=>{const el=document.getElementById(id);el.classList.remove('valid','invalid');});
+  ['e-phone','e-email'].forEach(id=>document.getElementById(id).classList.remove('show'));
+}
+
+/* ── PHONE INPUT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  const ph=document.getElementById('f-phone');
+  if(ph){
+    ph.addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);});
+    ph.addEventListener('keypress',e=>{if(!/[0-9]/.test(e.key))e.preventDefault();});
+  }
+});
+
+/* ── VALIDATION ── */
+function vPhone(v){return/^\d{10}$/.test(v);}
+function vEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)&&!v.includes(' ');}
+
+function setField(id,errId,ok,msg){
+  const el=document.getElementById(id),er=errId?document.getElementById(errId):null;
+  el.classList.toggle('valid',ok);el.classList.toggle('invalid',!ok);
+  if(er){er.textContent=msg||'';er.classList.toggle('show',!ok);}
+}
+
+function tryUnlock(){
+  const name=document.getElementById('f-name').value.trim();
+  let ok=true;
+
+  // name
+  if(!name){document.getElementById('f-name').classList.add('invalid');document.getElementById('e-name').classList.add('show');ok=false;}
+  else{document.getElementById('f-name').classList.remove('invalid');document.getElementById('f-name').classList.add('valid');document.getElementById('e-name').classList.remove('show');}
+
+  // contact
+  if(contactMode==='phone'){
+    const p=document.getElementById('f-phone').value.trim();
+    const pok=vPhone(p);
+    setField('f-phone','e-phone',pok,'Enter a valid 10-digit phone number');
+    if(!pok)ok=false;
+  } else {
+    const e=document.getElementById('f-email').value.trim();
+    const eok=vEmail(e);
+    setField('f-email','e-email',eok,'Enter a valid email address');
+    if(!eok)ok=false;
+  }
+
+  if(!ok)return;
+
+  // Fix 4: Personalise report headline with user's name — "Hi Priya, here's your hair analysis"
+  const firstName=name.split(' ')[0];
+  document.getElementById('sc-name').textContent='Hi '+firstName+', here\'s your hair analysis';
+  document.getElementById('rpt-tag') && (document.getElementById('rpt-tag').textContent='');
+
+  // hide unlock box with animation
+  const ub=document.getElementById('unlock-box');
+  ub.style.transition='opacity .35s,transform .35s';
+  ub.style.opacity='0';ub.style.transform='translateY(-6px)';
+  setTimeout(()=>{ub.style.display='none';},350);
+
+  // hide peek
+  const pk=document.querySelector('.peek-section');
+  if(pk){pk.style.transition='opacity .3s';pk.style.opacity='0';setTimeout(()=>{pk.style.display='none';},300);}
+
+  // Fix 5: hide the teaser strip after unlock
+  const ds=document.getElementById('diag-ready-strip');
+  if(ds){ds.style.transition='opacity .3s';ds.style.opacity='0';setTimeout(()=>{ds.style.display='none';},300);}
+
+  // reveal locked sections staggered
+  const secs=['ls-diag','ls-mistake','ls-fix','ls-salon','ls-discount','ls-styling','ls-insight'];
+  secs.forEach((id,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      if(el){el.classList.add('revealed');el.style.animation='fadeUp .4s ease both';}
+    },i*90+400);
+  });
+
+  // show WA
+  setTimeout(()=>{
+    const wa=document.getElementById('wa-wrap');
+    wa.style.display='block';wa.style.animation='fadeUp .4s ease both';
+  },secs.length*90+500);
+}
+
+/* ── WA ── */
+function openWA(){
+  const name=document.getElementById('f-name').value.trim()||'a client';
+  const score=document.getElementById('score-num').textContent;
+  const treatment=document.getElementById('r-treatment').textContent;
+  const msg=encodeURIComponent(`Hi Aura Hair! I just completed the AI Hair Analysis.\n\nName: ${name}\nHair Score: ${score}/100\nRecommended Treatment: ${treatment}\n\nI'd like to book an appointment and claim my 20% off (Aura Analysis offer).`);
+  window.open(`https://wa.me/919876543210?text=${msg}`,'_blank');
+}
+
+/* ── NAVIGATION ── */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');});
+  const t=document.getElementById(id);
+  t.classList.add('active');
+  // Fix 2: Always scroll to top on screen transition — prevents report appearing below fold
+  window.scrollTo({top:0,behavior:'instant'});
+  if(id==='s-report'){
+    // Fix 3: Reset gated state every time report is shown fresh
+    resetReportGating();
+    animateReport();
+  }
+}
+
+/* Fix 3 & 5: Reset report to gated state (locked) on each visit */
+function resetReportGating(){
+  // Show unlock box
+  const ub=document.getElementById('unlock-box');
+  ub.style.display='';ub.style.opacity='1';ub.style.transform='';
+
+  // Show peek teasers
+  const pk=document.querySelector('.peek-section');
+  if(pk){pk.style.display='';pk.style.opacity='1';}
+
+  // Restore teaser strip
+  const ds=document.getElementById('diag-ready-strip');
+  if(ds){ds.style.display='';ds.style.opacity='1';}
+
+  // Re-lock all locked sections (remove revealed class)
+  ['ls-diag','ls-mistake','ls-fix','ls-salon','ls-discount','ls-styling','ls-insight'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.remove('revealed');el.style.animation='';}
+  });
+
+  // Hide WA button until unlocked
+  const wa=document.getElementById('wa-wrap');
+  if(wa){wa.style.display='none';}
+
+  // Reset sc-name to generic until personalised
+  document.getElementById('sc-name').textContent='Your Hair Report';
+}
+
+</script>
+</body>
+</html>
